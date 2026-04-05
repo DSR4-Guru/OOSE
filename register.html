@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial;background:linear-gradient(135deg,#667eea,#764ba2);margin:0;padding:80px 0 0 0;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.box{width:450px;background:#fff;padding:30px;border-radius:15px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.1);animation:fadeIn 0.5s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+input,select{width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:5px;font-size:16px}
+button{padding:12px;width:100%;background:linear-gradient(45deg,#4CAF50,#45a049);color:#fff;border:none;border-radius:5px;font-size:16px;cursor:pointer;transition:background 0.3s}
+button:hover{background:linear-gradient(45deg,#45a049,#3e8e41)}
+h2{color:#333;margin-bottom:20px}
+p{color:#666}
+@media (max-width: 600px) {
+.box { width: 90%; padding: 20px; }
+input, select { font-size: 14px; padding: 10px; }
+button { font-size: 14px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+<div style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; position: fixed; top: 0; left: 0; width: 100%; z-index: 10;">Exam Registration</div>
+<div class="box">
+<h2>Register for Exam</h2>
+<p id="examName" style="font-weight:bold;color:#4CAF50"></p>
+<input type="text" id="name" placeholder="Name">
+<input type="email" id="email" placeholder="Email">
+<input type="number" id="age" placeholder="Age">
+<input type="tel" id="mobile" placeholder="Mobile Number">
+<select id="status">
+<option value="">Select Status</option>
+<option value="12th Completed">12th Completed</option>
+<option value="Graduated">Graduated</option>
+<option value="Post Graduated">Post Graduated</option>
+</select>
+<select id="category" style="display:none; width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:5px;font-size:16px">
+<option value="">Select Category</option>
+<option value="Group 1">Group 1</option>
+<option value="Group 2">Group 2</option>
+<option value="Group 4">Group 4</option>
+<option value="Group 4A">Group 4A</option>
+</select>
+<select id="jeeCategory" style="display:none; width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:5px;font-size:16px">
+<option value="">Select Category</option>
+<option value="Main">Main</option>
+<option value="Advance">Advance</option>
+</select>
+<select id="neetCategory" style="display:none; width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:5px;font-size:16px">
+<option value="">Select Category</option>
+<option value="Main">Main</option>
+<option value="Advance">Advance</option>
+</select>
+<button onclick="register()">Submit</button>
+<button onclick="leave()" style="background:linear-gradient(45deg,#ff4444,#cc0000);margin-top:10px">Leave</button>
+</div>
+<div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:1000;">
+<div style="background:#fff; padding:30px; border-radius:15px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+<h3 id="modalTitle" style="margin-bottom:20px;"></h3>
+<p id="modalMessage"></p>
+<button onclick="closeModal()" style="padding:10px 20px; background:#4CAF50; color:#fff; border:none; border-radius:5px; cursor:pointer;">OK</button>
+</div>
+</div>
+<script>
+let exam=localStorage.getItem("exam");
+document.getElementById("examName").innerHTML="Exam: "+exam;
+if(exam == "GOVT"){
+document.getElementById("category").style.display="block";
+}
+else if(exam == "JEE"){
+document.getElementById("jeeCategory").style.display="block";
+}
+else if(exam == "NEET"){
+document.getElementById("neetCategory").style.display="block";
+}
+
+function register(){
+let name=document.getElementById("name").value;
+let email=document.getElementById("email").value;
+let age=document.getElementById("age").value;
+let mobile=document.getElementById("mobile").value;
+let status=document.getElementById("status").value;
+let category = "";
+
+if(!name||!email||!age||!mobile||!status){
+showErrorModal("Fill all fields");
+return;
+}
+
+if(exam == "GOVT"){
+category = document.getElementById("category").value;
+if(!category){
+showErrorModal("Select a category");
+return;
+}
+}
+else if(exam == "JEE"){
+category = document.getElementById("jeeCategory").value;
+if(!category){
+showErrorModal("Select a category");
+return;
+}
+}
+else if(exam == "NEET"){
+category = document.getElementById("neetCategory").value;
+if(!category){
+showErrorModal("Select a category");
+return;
+}
+}
+
+if(age < 18){
+showErrorModal("You must be 18 or older to register");
+return;
+}
+
+let data=JSON.parse(localStorage.getItem("data"))||[];
+let date = new Date().toLocaleString();
+data.push({name,email,exam,age,mobile,status,category,date});
+localStorage.setItem("data",JSON.stringify(data));
+
+showSuccessModal();
+}
+function leave(){
+window.location="student.html";
+}
+function showErrorModal(message){
+document.getElementById("modalTitle").innerHTML = "Error!";
+document.getElementById("modalTitle").style.color = "#ff4444";
+document.getElementById("modalMessage").innerHTML = message;
+document.getElementById("modal").style.display="flex";
+}
+function showSuccessModal(){
+document.getElementById("modalTitle").innerHTML = "Success!";
+document.getElementById("modalTitle").style.color = "#4CAF50";
+document.getElementById("modalMessage").innerHTML = "Registered Successfully!";
+document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+document.getElementById("modal").style.display="none";
+if(document.getElementById("modalTitle").innerHTML == "Success!"){
+window.location="student.html";
+}
+}
+</script>
+</body>
+</html>
